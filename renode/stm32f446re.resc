@@ -1,0 +1,19 @@
+:name: STM32F446RE Temperature Monitor
+:description: Simulates Nucleo-F446RE with I2C temperature sensor, UART logging, and LED GPIO
+
+using sysbus
+$name?="STM32F446RE"
+mach create $name
+
+machine LoadPlatformDescription @renode/stm32f446re.repl
+
+$bin?=@build/arm/firmware.elf
+
+showAnalyzer sysbus.usart2
+
+macro reset
+"""
+    sysbus LoadELF $bin
+"""
+
+runMacro $reset

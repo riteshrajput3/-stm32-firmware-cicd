@@ -1,0 +1,8 @@
+using "platforms/cpus/stm32f4.repl"
+
+userLED: Miscellaneous.LED @ gpioPortA
+
+gpioPortA:
+    5 -> userLED@0
+
+tempSensor: Sensors.TMP108 @ i2c1 0x48
