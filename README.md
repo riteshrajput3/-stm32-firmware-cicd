@@ -65,14 +65,20 @@ No local ARM toolchain or physical STM32 board is required. Only Docker is neede
    ```bash
    docker build -t stm32-cicd-toolchain:local -f docker/Dockerfile .
    ```
-   Or using `make`:
+   Or using `make` (Linux/macOS/WSL) or PowerShell (Windows):
    ```bash
    make docker-build
+   ```
+   ```powershell
+   .\scripts\run.ps1 docker-build
    ```
 
 2. **Build the ARM firmware:**
    ```bash
    make build
+   ```
+   ```powershell
+   .\scripts\run.ps1 build
    ```
 
 3. **Run every verification stage:**
@@ -81,6 +87,10 @@ No local ARM toolchain or physical STM32 board is required. Only Docker is neede
    make lint   # cppcheck + clang-tidy
    make sim    # Headless Renode simulation + Robot Framework tests
    make size   # Flash/RAM budget check against size_budget.json
+   ```
+   On Windows PowerShell (without `make`):
+   ```powershell
+   .\scripts\run.ps1 all
    ```
 
 ## Running Stages Directly (Inside Container or Local Linux)
