@@ -24,9 +24,9 @@ Should Transition IDLE To SAMPLING And Log Normal Temperature
     Execute Command           ${SENSOR} Temperature 25.0
     Start Emulation
 
-    Wait For Line On Uart     \\[IDLE\\] Temperature monitor initialized
-    Wait For Line On Uart     \\[SAMPLING\\] Entering sampling state
-    Wait For Line On Uart     \\[SAMPLING\\] Temp: 25000 mC
+    Wait For Line On Uart     [IDLE] Temperature monitor initialized
+    Wait For Line On Uart     [SAMPLING] Entering sampling state
+    Wait For Line On Uart     [SAMPLING] Temp: 25000 mC
     Assert Led State          False
 
 Should Trigger ALERT And Toggle LED When Temperature Crosses Threshold
@@ -34,21 +34,21 @@ Should Trigger ALERT And Toggle LED When Temperature Crosses Threshold
     Execute Command           ${SENSOR} Temperature 25.0
     Start Emulation
 
-    Wait For Line On Uart     \\[IDLE\\] Temperature monitor initialized
-    Wait For Line On Uart     \\[SAMPLING\\] Entering sampling state
-    Wait For Line On Uart     \\[SAMPLING\\] Temp: 25000 mC
+    Wait For Line On Uart     [IDLE] Temperature monitor initialized
+    Wait For Line On Uart     [SAMPLING] Entering sampling state
+    Wait For Line On Uart     [SAMPLING] Temp: 25000 mC
     Assert Led State          False
 
     # Raise temperature above 30000 mC threshold
     Execute Command           ${SENSOR} Temperature 35.0
-    Wait For Line On Uart     \\[ALERT\\] Temp: 35000 mC - threshold exceeded, LED ON
+    Wait For Line On Uart     [ALERT] Temp: 35000 mC - threshold exceeded, LED ON
     Assert Led State          True
 
     # Subsequent alert ticks toggle LED
-    Wait For Line On Uart     \\[ALERT\\] Temp: 35000 mC - active
+    Wait For Line On Uart     [ALERT] Temp: 35000 mC - active
     Assert Led State          False
 
     # Lower temperature below hysteresis clear threshold (28000 mC)
     Execute Command           ${SENSOR} Temperature 24.0
-    Wait For Line On Uart     \\[SAMPLING\\] Temp: 24000 mC - alert cleared, LED OFF
+    Wait For Line On Uart     [SAMPLING] Temp: 24000 mC - alert cleared, LED OFF
     Assert Led State          False

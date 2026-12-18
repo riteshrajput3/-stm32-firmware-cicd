@@ -5,9 +5,9 @@ using sysbus
 $name?="STM32F446RE"
 mach create $name
 
-machine LoadPlatformDescription @renode/stm32f446re.repl
+machine LoadPlatformDescription $ORIGIN/stm32f446re.repl
 
-$bin?=@build/arm/firmware.elf
+$bin?=$ORIGIN/../build/arm/firmware.elf
 
 showAnalyzer sysbus.usart2
 

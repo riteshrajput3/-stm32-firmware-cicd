@@ -216,26 +216,18 @@ hal_i2c_status_t hal_i2c_read_reg(uint8_t dev_addr, uint8_t reg_addr, uint8_t *b
         return st;
     }
 
-    if (len == 1U) {
-        I2C1->CR1 &= ~(1UL << 10U); /* NACK */
-        (void)I2C1->SR1;
-        (void)I2C1->SR2;
-        I2C1->CR1 |= (1UL << 9U); /* STOP */
-    } else {
-        (void)I2C1->SR1;
-        (void)I2C1->SR2;
-    }
+    I2C1->CR1 &= ~(1UL << 10U); /* NACK */
+    (void)I2C1->SR1;
+    (void)I2C1->SR2;
+    I2C1->CR1 |= (1UL << 9U); /* STOP */
 
-    for (i = 0U; i < len; i++) {
-        if ((len > 1U) && (i == (len - 1U))) {
-            I2C1->CR1 &= ~(1UL << 10U); /* NACK */
-            I2C1->CR1 |= (1UL << 9U);   /* STOP */
-        }
-        st = i2c_wait_sr1(1UL << 6U); /* RxNE */
-        if (st != HAL_I2C_OK) {
-            return st;
-        }
-        buf[i] = (uint8_t)(I2C1->DR & 0xFFUL);
+    st = i2c_wait_sr1(1UL << 6U); /* RxNE */
+    if (st != HAL_I2C_OK) {
+        return st;
+    }
+    buf[0] = (uint8_t)(I2C1->DR & 0xFFUL);
+    for (i = 1U; i < len; i++) {
+        buf[i] = 0U;
     }
 
     return HAL_I2C_OK;

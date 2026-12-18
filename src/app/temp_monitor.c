@@ -5,6 +5,7 @@
 #include "hal/hal_uart.h"
 
 #include <stddef.h>
+#include <stdint.h>
 
 #define TEMP_SENSOR_REG_TEMP 0x00U
 

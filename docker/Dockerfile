@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 ARG ARM_GCC_VERSION=13.3.rel1
 ARG RENODE_VERSION=1.15.3
-ARG ROBOT_VERSION=7.1.1
+ARG ROBOT_VERSION=6.1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -41,7 +41,7 @@ RUN curl -fsSL "https://github.com/renode/renode/releases/download/v${RENODE_VER
     && rm /tmp/renode.tar.gz
 
 # Install pinned Robot Framework and Renode test dependencies
-RUN python3 -m pip install --no-cache-dir --break-system-packages \
+RUN python3 -m pip install --no-cache-dir --break-system-packages --ignore-installed \
     robotframework==${ROBOT_VERSION} \
     psutil==6.1.0 \
     pyyaml==6.0.2 \

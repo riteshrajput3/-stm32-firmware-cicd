@@ -35,12 +35,10 @@ switch ($Target) {
         Invoke-InDocker "cmake -B build/arm -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake && cmake --build build/arm && python3 scripts/size_check.py --elf build/arm/firmware.elf --budget size_budget.json --output size_report.json"
     }
     "all" {
-        & $PSCommandPath "docker-build"
-        & $PSCommandPath "build"
-        & $PSCommandPath "test"
-        & $PSCommandPath "lint"
-        & $PSCommandPath "sim"
-        & $PSCommandPath "size"
+        foreach ($step in @("docker-build", "build", "test", "lint", "sim", "size")) {
+            & $PSCommandPath $step
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
     }
     "clean" {
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue build, coverage, renode-results, size_report.json
