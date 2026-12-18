@@ -1,8 +1,8 @@
 # STM32F446RE Hardware-Free Embedded CI/CD
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
-[![Release](https://github.com/OWNER/REPO/actions/workflows/release.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/release.yml)
-[![Docker Toolchain](https://github.com/OWNER/REPO/actions/workflows/docker-image.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/docker-image.yml)
+[![CI](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/ci.yml/badge.svg)](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/ci.yml)
+[![Release](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/release.yml/badge.svg)](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/release.yml)
+[![Docker Toolchain](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/docker-image.yml/badge.svg)](https://github.com/riteshrajput3/-stm32-firmware-cicd/actions/workflows/docker-image.yml)
 
 A production-style, hardware-free embedded firmware repository for the **STM32F446RE (Nucleo-F446RE)** with a complete CI/CD pipeline: reproducible Dockerized builds, host unit tests with coverage enforcement, Renode simulation tests with Robot Framework, static analysis, flash/RAM size budgeting, and automated GitHub Releases.
 
