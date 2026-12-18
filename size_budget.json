@@ -1,0 +1,7 @@
+{
+  "target": "STM32F446RE",
+  "flash_total_bytes": 524288,
+  "ram_total_bytes": 131072,
+  "flash_budget_bytes": 32768,
+  "ram_budget_bytes": 8192
+}
