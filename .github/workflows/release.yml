@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+env:
+  IMAGE_NAME: stm32-cicd-toolchain:release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build toolchain Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE_NAME }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build release firmware artifacts
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" ${{ env.IMAGE_NAME }} \
+            bash -c "cmake -B build/arm -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake && cmake --build build/arm"
+
+      - name: Package artifacts and SHA256 checksums
+        run: |
+          mkdir -p release-assets
+          cp build/arm/firmware.elf release-assets/stm32f446re-temp-monitor-${{ github.ref_name }}.elf
+          cp build/arm/firmware.bin release-assets/stm32f446re-temp-monitor-${{ github.ref_name }}.bin
+          cp build/arm/firmware.hex release-assets/stm32f446re-temp-monitor-${{ github.ref_name }}.hex
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+
+      - name: Generate conventional commit changelog
+        id: changelog
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 "${{ github.ref_name }}^" 2>/dev/null || echo "")
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..${{ github.ref_name }}"
+          else
+            RANGE="${{ github.ref_name }}"
+          fi
+          {
+            echo "## Changelog (${{ github.ref_name }})"
+            echo ""
+            git log --pretty=format:"- %s (%h)" "$RANGE"
+          } > release_notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release_notes.md
+          files: release-assets/*

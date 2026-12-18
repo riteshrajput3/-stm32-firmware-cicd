@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  IMAGE_NAME: stm32-cicd-toolchain:local
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build toolchain Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE_NAME }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build STM32F446RE firmware
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" ${{ env.IMAGE_NAME }} \
+            bash -c "cmake -B build/arm -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake && cmake --build build/arm"
+
+      - name: Run host unit tests and coverage
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" ${{ env.IMAGE_NAME }} \
+            bash scripts/run_unit_tests.sh
+
+      - name: Run static analysis (cppcheck + clang-tidy)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" ${{ env.IMAGE_NAME }} \
+            bash scripts/lint.sh
+
+      - name: Run Renode Robot Framework simulation tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" ${{ env.IMAGE_NAME }} \
+            bash scripts/run_sim_tests.sh
+
+      - name: Check firmware size budget
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v "${{ runner.temp }}:/runner-temp" \
+            -e GITHUB_STEP_SUMMARY=/runner-temp/step_summary.md \
+            ${{ env.IMAGE_NAME }} \
+            python3 scripts/size_check.py --elf build/arm/firmware.elf --budget size_budget.json --output size_report.json
+          if [ -f "${{ runner.temp }}/step_summary.md" ]; then
+            cat "${{ runner.temp }}/step_summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Comment size report on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('size_report.json', 'utf8'));
+            const flashPct = ((report.flash_bytes / report.flash_budget_bytes) * 100).toFixed(1);
+            const ramPct = ((report.ram_bytes / report.ram_budget_bytes) * 100).toFixed(1);
+            const body = [
+              '### Firmware Size Report',
+              '',
+              '| Memory | Used (bytes) | Budget (bytes) | Usage | Status |',
+              '| --- | ---: | ---: | ---: | --- |',
+              `| Flash | ${report.flash_bytes} | ${report.flash_budget_bytes} | ${flashPct}% | ${report.flash_ok ? 'PASS' : 'EXCEEDED'} |`,
+              `| RAM | ${report.ram_bytes} | ${report.ram_budget_bytes} | ${ramPct}% | ${report.ram_ok ? 'PASS' : 'EXCEEDED'} |`
+            ].join('\n');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
+
+      - name: Upload test, coverage, and firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-artifacts
+          path: |
+            build/arm/firmware.elf
+            build/arm/firmware.bin
+            build/arm/firmware.hex
+            build/arm/firmware.map
+            coverage/
+            renode-results/
+            size_report.json
