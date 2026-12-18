@@ -1,0 +1,11 @@
+build/
+*.gcda
+*.gcno
+*.gcov
+coverage/
+renode-results/
+__pycache__/
+*.pyc
+.DS_Store
+size_report.json
+SHA256SUMS.txt
